@@ -1,0 +1,53 @@
+import { LeadType } from "@/components/Lead";
+export const leadsData: LeadType[] = [
+  {
+    id: 1,
+    company: "Harsh Packaging Solutions",
+    contactPerson: "John Doe",
+    role: "Purchase Manager",
+    phone: "123-456-7890",
+    email: "john.doe@abcpackaging.com",
+    status: "Prospect",
+    followUpDate: "2026-10-15",
+  },
+  {
+    id: 2,
+    company: "XYZ Industries",
+    contactPerson: "Jane Smith",
+    role: "Procurement Manager",
+    phone: "098-765-4321",
+    email: "jane.smith@xyzindustries.com",
+    status: "Contacted",
+    followUpDate: "2026-08-20",
+  },
+  {
+    id: 3,
+    company: "Sharma Enterprises",
+    contactPerson: "Ravi Sharma",
+    role: "Operations Manager",
+    phone: "555-123-4567",
+    email: "ravi.sharma@sharmaenterprises.com",
+    status: "Prospect",
+    followUpDate: "2026-10-25",
+  },
+  {
+    id: 4,
+    company: "Tech Innovations Inc.",
+    contactPerson: "Alice Johnson",
+    role: "CTO",
+    phone: "555-987-6543",
+    email: "alice.johnson@techinnovations.com",
+    status: "Won",
+    followUpDate: "2026-10-30",
+  },
+  {
+    id: 5,
+    company: "Global Solutions Ltd.",
+    contactPerson: "Michael Brown",
+    role: "CEO",
+    phone: "555-555-5555",
+    email: "michael.brown@globalsolutions.com",
+    status: "Quote",
+    followUpDate: "2026-10-15",
+  }
+];

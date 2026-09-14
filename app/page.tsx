@@ -1,0 +1,158 @@
+"use client";
+
+import StatsCard from "@/components/StatCard";
+import { leadsData } from "@/data/leads";
+import { LeadType } from "@/components/Lead";
+import LeadCard from "@/components/LeadCard";
+import { useEffect, useState } from "react";
+
+const today = new Date().toISOString().split("T")[0];
+const prospectLeads = leadsData.filter((lead) => lead.status === "Prospect");
+const wonLeads = leadsData.filter((lead) => lead.status === "Won");
+const quoteLeads = leadsData.filter((leads) => leads.status === "Quote");
+const upcomingFollowUpLeads = leadsData.filter(
+  (lead) => lead.followUpDate >= today,
+);
+
+export default function Home() {
+  const [savedLeads, setSavedLeads] = useState(leadsData);
+  useEffect(() => {
+    localStorage.setItem("clientflow-leads", JSON.stringify(savedLeads));
+  }, [savedLeads]);
+
+  useEffect(() => {
+    console.log("ClientFlow: Loading leads from localStorage");
+
+    const storedLeads = localStorage.getItem("clientflow-leads");
+
+    if (storedLeads) {
+      const parsedLeads = JSON.parse(storedLeads);
+
+      setSavedLeads(parsedLeads);
+    }
+  }, []);
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [companyName, setCompanyName] = useState("");
+  const [contactPerson, setContactPerson] = useState("");
+  const [role, setRole] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+
+  function handleSaveLead() {
+    const newLead: LeadType = {
+      id: savedLeads.length + 1,
+      company: companyName,
+      contactPerson: contactPerson,
+      role: role,
+      phone: phone,
+      email: email,
+      status: "Prospect" as const,
+      followUpDate: today,
+    };
+    setSavedLeads([...savedLeads, newLead]);
+    setCompanyName("");
+    setContactPerson("");
+    setRole("");
+    setPhone("");
+    setEmail("");
+  }
+  return (
+    <main className="min-h-screen bg-gray-100 p-8">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <header className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">ClientFlow</h1>
+          <p className="mt-1 text-gray-500">
+            Manage your clients, leads and follow-ups.
+          </p>
+        </header>
+
+        {/* Stats */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatsCard title="Total Leads" value={savedLeads.length} />
+          <StatsCard title="Prospects" value={prospectLeads.length} />
+          <StatsCard title="Customers" value={wonLeads.length} />
+          <StatsCard title="Follow-ups" value={upcomingFollowUpLeads.length} />
+          <StatsCard title="Quotes" value={quoteLeads.length} />
+        </section>
+
+        {isFormOpen && (
+          <div className="mb-8 rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-semibold">Add New Lead</h2>
+            <input
+              type="text"
+              value={companyName}
+              onChange={(event) => setCompanyName(event.target.value)}
+              placeholder="Company Name"
+              className="mt-4 w-full rounded-lg border p-3"
+            />
+            <input
+              type="text"
+              value={contactPerson}
+              onChange={(event) => setContactPerson(event.target.value)}
+              placeholder="Contact Person"
+              className="mt-4 w-full rounded-lg border p-3"
+            />
+            <input
+              type="text"
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              placeholder="Role"
+              className="mt-4 w-full rounded-lg border p-3"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder="Phone Number"
+              className="mt-4 w-full rounded-lg border p-3"
+            />
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Email Address"
+              className="mt-4 w-full rounded-lg border p-3"
+            />
+            <button
+              onClick={handleSaveLead}
+              className="mt-4 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            >
+              Save Lead
+            </button>
+          </div>
+        )}
+
+        {/* Recent Leads */}
+        <section className="mt-8 rounded-xl bg-white p-6 shadow-sm">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">
+                Recent Leads
+              </h2>
+              <p className="text-sm text-gray-500">
+                Your latest potential customers
+              </p>
+            </div>
+
+            <button
+              onClick={() => setIsFormOpen(true)}
+              className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            >
+              + Add Lead
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between rounded-lg border p-4">
+              {savedLeads.map((lead) => (
+                <LeadCard key={lead.id} lead={lead} />
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
