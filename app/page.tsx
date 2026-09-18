@@ -10,15 +10,30 @@ const today = new Date().toISOString().split("T")[0];
 const prospectLeads = leadsData.filter((lead) => lead.status === "Prospect");
 const wonLeads = leadsData.filter((lead) => lead.status === "Won");
 const quoteLeads = leadsData.filter((leads) => leads.status === "Quote");
+
 const upcomingFollowUpLeads = leadsData.filter(
   (lead) => lead.followUpDate >= today,
 );
 
 export default function Home() {
+  const [deletingLeadId, setDeletingLeadId] = useState<number | null>(null);
+  const [editingLeadId, setEditingLeadId] = useState<number | null>(null);
   const [savedLeads, setSavedLeads] = useState(leadsData);
-  useEffect(() => {
-    localStorage.setItem("clientflow-leads", JSON.stringify(savedLeads));
-  }, [savedLeads]);
+  // useEffect(() => {
+  //   localStorage.setItem("clientflow-leads", JSON.stringify(savedLeads));
+  // }, [savedLeads]);
+
+function handleDeleteLead(leadId: number) {
+  const remainingLeads = savedLeads.filter(
+    (lead) => lead.id !== leadId
+  );
+
+  setSavedLeads(remainingLeads);
+  localStorage.setItem(
+  "clientflow-leads",
+  JSON.stringify(remainingLeads)
+);
+}
 
   useEffect(() => {
     console.log("ClientFlow: Loading leads from localStorage");
@@ -39,6 +54,50 @@ export default function Home() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
 
+  function handleEditLead(leadId: number) {
+    const leadToEdit = savedLeads.find((lead) => lead.id === leadId);
+
+    if (!leadToEdit) {
+      return;
+    }
+
+    setEditingLeadId(leadId);
+    setCompanyName(leadToEdit.company);
+    setContactPerson(leadToEdit.contactPerson);
+    setRole(leadToEdit.role);
+    setPhone(leadToEdit.phone);
+    setEmail(leadToEdit.email);
+    setIsFormOpen(true);
+  }
+
+  function handleUpdateLead() {
+    const leadToEdit = savedLeads.find((lead) => lead.id === editingLeadId);
+
+    if (!leadToEdit) {
+      return;
+    }
+    const updatedLead = {
+      id: leadToEdit.id,
+      company: companyName,
+      contactPerson: contactPerson,
+      role: role,
+      phone: phone,
+      email: email,
+      status: leadToEdit.status,
+      followUpDate: leadToEdit.followUpDate,
+    };
+    const updatedLeads = savedLeads.map((lead) => {
+      if (lead.id === editingLeadId) {
+        return updatedLead;
+      }
+
+      return lead;
+    });
+    setSavedLeads(updatedLeads);
+    localStorage.setItem("clientflow-leads", JSON.stringify(updatedLeads));
+    setEditingLeadId(null);
+  }
+
   function handleSaveLead() {
     const newLead: LeadType = {
       id: savedLeads.length + 1,
@@ -51,6 +110,10 @@ export default function Home() {
       followUpDate: today,
     };
     setSavedLeads([...savedLeads, newLead]);
+    localStorage.setItem(
+      "clientflow-leads",
+      JSON.stringify([...savedLeads, newLead]),
+    );
     setCompanyName("");
     setContactPerson("");
     setRole("");
@@ -116,7 +179,9 @@ export default function Home() {
               className="mt-4 w-full rounded-lg border p-3"
             />
             <button
-              onClick={handleSaveLead}
+              onClick={
+                editingLeadId !== null ? handleUpdateLead : handleSaveLead
+              }
               className="mt-4 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
             >
               Save Lead
@@ -147,7 +212,7 @@ export default function Home() {
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-lg border p-4">
               {savedLeads.map((lead) => (
-                <LeadCard key={lead.id} lead={lead} />
+                <LeadCard key={lead.id} lead={lead} onEdit={handleEditLead} OnDelete={handleDeleteLead} />
               ))}
             </div>
           </div>
