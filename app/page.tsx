@@ -19,21 +19,19 @@ export default function Home() {
   const [deletingLeadId, setDeletingLeadId] = useState<number | null>(null);
   const [editingLeadId, setEditingLeadId] = useState<number | null>(null);
   const [savedLeads, setSavedLeads] = useState(leadsData);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchStatus, setSearchStatus] = useState("All");
+  const [phoneNumber, setPhoneNumber] = useState("");
   // useEffect(() => {
   //   localStorage.setItem("clientflow-leads", JSON.stringify(savedLeads));
   // }, [savedLeads]);
 
-function handleDeleteLead(leadId: number) {
-  const remainingLeads = savedLeads.filter(
-    (lead) => lead.id !== leadId
-  );
+  function handleDeleteLead(leadId: number) {
+    const remainingLeads = savedLeads.filter((lead) => lead.id !== leadId);
 
-  setSavedLeads(remainingLeads);
-  localStorage.setItem(
-  "clientflow-leads",
-  JSON.stringify(remainingLeads)
-);
-}
+    setSavedLeads(remainingLeads);
+    localStorage.setItem("clientflow-leads", JSON.stringify(remainingLeads));
+  }
 
   useEffect(() => {
     console.log("ClientFlow: Loading leads from localStorage");
@@ -120,6 +118,12 @@ function handleDeleteLead(leadId: number) {
     setPhone("");
     setEmail("");
   }
+  const filteredLeads = savedLeads.filter((lead) =>
+    lead.company.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    (searchStatus === "All" || lead.status === searchStatus) &&
+    lead.phone.includes(phoneNumber)
+  );
+
   return (
     <main className="min-h-screen bg-gray-100 p-8">
       <div className="mx-auto max-w-6xl">
@@ -139,6 +143,40 @@ function handleDeleteLead(leadId: number) {
           <StatsCard title="Follow-ups" value={upcomingFollowUpLeads.length} />
           <StatsCard title="Quotes" value={quoteLeads.length} />
         </section>
+
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder="Search leads..."
+          className="w-full rounded-lg border p-3"
+        />
+
+        <input
+          type="text"
+          value={phoneNumber}
+          onChange={(event) => setPhoneNumber(event.target.value)}
+          placeholder="Search by phone number..."
+          className="mt-3 w-full rounded-lg border p-3"
+        />
+
+        <select
+        value={searchStatus}
+        onChange={(event) => setSearchStatus(event.target.value)}
+        className="mt-3 w-full rounded-lg border p-3"
+        >
+          <option value="All">All</option>
+          <option value="Prospect">Prospect</option>
+          <option value="Lost">Lost</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Follow-up">Follow-up</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Won">Won</option>
+          <option value="Quote">Quote</option>
+        </select>
+
+
+
 
         {isFormOpen && (
           <div className="mb-8 rounded-xl bg-white p-6 shadow-sm">
@@ -211,8 +249,16 @@ function handleDeleteLead(leadId: number) {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-lg border p-4">
-              {savedLeads.map((lead) => (
-                <LeadCard key={lead.id} lead={lead} onEdit={handleEditLead} OnDelete={handleDeleteLead} />
+              {(filteredLeads.length === 0) ? (
+                <p className="text-gray-500">No Result found.</p>
+              ) :
+              (filteredLeads.map((lead) => (
+                <LeadCard
+                  key={lead.id}
+                  lead={lead}
+                  onEdit={handleEditLead}
+                  OnDelete={handleDeleteLead}
+                />)
               ))}
             </div>
           </div>
