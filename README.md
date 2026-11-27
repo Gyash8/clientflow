@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# ClientFlow – Lead Management CRM
 
-First, run the development server:
+A full-stack lead management application built to organize, track, and manage business leads.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Tech Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- MongoDB Atlas
+- NextAuth.js
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ✨ Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- User authentication
+- User registration
+- Login page
+- Lead management dashboard
+- Lead creation and management
+- Lead status tracking
+- Follow-up date management
+- MongoDB integration
+- REST API routes
 
-## Learn More
+## 📁 Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+- app/ – Application pages and API routes
+- components/ – Reusable UI components
+- data/ – Lead sample data
+- lib/ – Database and utility functions
+- auth.ts – Authentication configuration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ⚙️ Installation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Clone the repository:
 
-## Deploy on Vercel
+   git clone https://github.com/Gyash8/clientflow.git
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. Navigate into the project:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   cd clientflow
+
+3. Install dependencies:
+
+   npm install
+
+4. Configure your environment variables using the project's configuration.
+
+5. Start development server:
+
+   npm run dev
+
+6. Open http://localhost:3000
+
+## 🏗️ Production Build
+
+npm run build
+
+## 👨‍💻 Developer
+
+Yash Sharma
+
+GitHub: https://github.com/Gyash8
