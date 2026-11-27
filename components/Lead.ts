@@ -1,5 +1,5 @@
 export type LeadType = {
-  id: number;
+  id: string;
   company: string;
   contactPerson: string;
   role: string;

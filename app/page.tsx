@@ -1,10 +1,10 @@
 "use client";
 
 import StatsCard from "@/components/StatCard";
-import { leadsData } from "@/data/leads";
 import { LeadType } from "@/components/Lead";
 import LeadCard from "@/components/LeadCard";
 import { useEffect, useState } from "react";
+import Sidebar from "@/components/Sidebar";
 
 export default function Home() {
   const today = new Date().toISOString().split("T")[0];
@@ -22,10 +22,12 @@ export default function Home() {
   const [followUpDate, setFollowUpDate] = useState(today);
   const [searchFollowUp, setSearchFollowUp] = useState("All");
   const [status, setStatus] = useState<LeadType["status"]>("Prospect");
-  const [deleteLeadId, setDeleteLeadId] = useState<number | null>(null);
+  const [deleteLeadId, setDeleteLeadId] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState("");
-  const [editingLeadId, setEditingLeadId] = useState<number | null>(null);
-  const [savedLeads, setSavedLeads] = useState(leadsData);
+  const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
+  const [savedLeads, setSavedLeads] = useState<LeadType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
   const prospectLeads = savedLeads.filter((lead) => lead.status === "Prospect");
 
   const wonLeads = savedLeads.filter((lead) => lead.status === "Won");
@@ -50,34 +52,69 @@ export default function Home() {
   //   localStorage.setItem("clientflow-leads", JSON.stringify(savedLeads));
   // }, [savedLeads]);
 
-  function handleDeleteLead(leadId: number) {
+  function handleDeleteLead(leadId: string) {
     setDeleteLeadId(leadId);
   }
 
-  function confirmDeleteLead() {
+  async function confirmDeleteLead() {
     if (deleteLeadId === null) return;
 
-    const remainingLeads = savedLeads.filter(
-      (lead) => lead.id !== deleteLeadId,
-    );
+    try {
+      setApiError("");
 
-    setSavedLeads(remainingLeads);
+      const response = await fetch("/api/leads", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: deleteLeadId }),
+      });
 
-    localStorage.setItem("clientflow-leads", JSON.stringify(remainingLeads));
+      const data = await response.json();
 
-    setDeleteLeadId(null);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Lead delete nahi hui");
+      }
+
+      const remainingLeads = savedLeads.filter(
+        (lead) => lead.id !== deleteLeadId,
+      );
+
+      setSavedLeads(remainingLeads);
+      setDeleteLeadId(null);
+    } catch (error) {
+      console.error("Delete lead error:", error);
+
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : "Lead delete nahi hui. Dobara try kar.",
+      );
+    }
   }
 
   useEffect(() => {
-    console.log("ClientFlow: Loading leads from localStorage");
+    async function fetchLeads() {
+      try {
+        setApiError("");
 
-    const storedLeads = localStorage.getItem("clientflow-leads");
+        const response = await fetch("/api/leads");
+        const data = await response.json();
 
-    if (storedLeads) {
-      const parsedLeads = JSON.parse(storedLeads);
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Failed to fetch leads");
+        }
 
-      setSavedLeads(parsedLeads);
+        setSavedLeads(data.leads);
+      } catch (error) {
+        console.error("Fetch leads error:", error);
+        setApiError("Leads load nahi ho paayi. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
     }
+
+    fetchLeads();
   }, []);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -87,7 +124,7 @@ export default function Home() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
 
-  function handleEditLead(leadId: number) {
+  function handleEditLead(leadId: string) {
     const leadToEdit = savedLeads.find((lead) => lead.id === leadId);
 
     if (!leadToEdit) {
@@ -105,12 +142,13 @@ export default function Home() {
     setFollowUpDate(leadToEdit.followUpDate);
   }
 
-  function handleUpdateLead() {
+  async function handleUpdateLead() {
     const leadToEdit = savedLeads.find((lead) => lead.id === editingLeadId);
 
     if (!leadToEdit) {
       return;
     }
+
     const updatedLead = {
       id: leadToEdit.id,
       company: companyName,
@@ -121,61 +159,107 @@ export default function Home() {
       status: status,
       followUpDate: followUpDate,
     };
-    const updatedLeads = savedLeads.map((lead) => {
-      if (lead.id === editingLeadId) {
-        return updatedLead;
+
+    try {
+      setApiError("");
+
+      const response = await fetch("/api/leads", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updatedLead),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Lead update nahi hui");
       }
 
-      return lead;
-    });
-    setSavedLeads(updatedLeads);
-    localStorage.setItem("clientflow-leads", JSON.stringify(updatedLeads));
-    setEditingLeadId(null);
+      const updatedLeads = savedLeads.map((lead) => {
+        if (lead.id === editingLeadId) {
+          return { ...lead, ...updatedLead };
+        }
 
-    setCompanyName("");
-    setContactPerson("");
-    setRole("");
-    setPhone("");
-    setEmail("");
+        return lead;
+      });
 
-    setIsFormOpen(false);
+      setSavedLeads(updatedLeads);
+      setEditingLeadId(null);
+
+      setCompanyName("");
+      setContactPerson("");
+      setRole("");
+      setPhone("");
+      setEmail("");
+
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error("Update lead error:", error);
+
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : "Lead update nahi hui. Dobara try kar.",
+      );
+    }
   }
 
-  function handleSaveLead() {
-    const newLead: LeadType = {
-      id:
-        savedLeads.length > 0
-          ? Math.max(...savedLeads.map((lead) => lead.id)) + 1
-          : 1,
-      company: companyName,
-      contactPerson: contactPerson,
-      role: role,
-      phone: phone,
-      email: email,
-      status: "Prospect" as const,
-      followUpDate: followUpDate,
-    };
-    setSavedLeads([...savedLeads, newLead]);
-    localStorage.setItem(
-      "clientflow-leads",
-      JSON.stringify([...savedLeads, newLead]),
-    );
-    setCompanyName("");
-    setContactPerson("");
-    setRole("");
-    setPhone("");
-    setEmail("");
-    setIsFormOpen(false);
+  async function handleSaveLead() {
+    try {
+      setApiError("");
+
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          company: companyName,
+          contactPerson,
+          role,
+          phone,
+          email,
+          status,
+          followUpDate,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Lead save nahi hui");
+      }
+
+      setSavedLeads((previousLeads) => [...previousLeads, data.lead]);
+      setCompanyName("");
+      setContactPerson("");
+      setRole("");
+      setPhone("");
+      setEmail("");
+      setStatus("Prospect");
+      setFollowUpDate(today);
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error("Save lead error:", error);
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : "Lead save nahi hui. Dobara try kar.",
+      );
+    }
   }
   const filteredLeads = savedLeads.filter(
     (lead) =>
       lead.company.toLowerCase().includes(searchTerm.toLowerCase()) &&
       (searchStatus === "All" || lead.status === searchStatus) &&
       lead.phone.includes(phoneNumber) &&
-      (searchFollowUp ==="All" || getFollowUpStatus(lead.followUpDate) === searchFollowUp),
+      (searchFollowUp === "All" ||
+        getFollowUpStatus(lead.followUpDate) === searchFollowUp),
   );
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!companyName.trim()) {
       setFormErrors("Company name is required");
@@ -198,13 +282,24 @@ export default function Home() {
     if (editingLeadId !== null) {
       handleUpdateLead();
     } else {
-      handleSaveLead();
+      await handleSaveLead();
     }
   }
 
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <p className="text-sm font-medium text-slate-500">Loading leads...</p>
+      </main>
+    );
+  }
   return (
-    <main className="min-h-screen bg-slate-50">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    
+  <div className="min-h-screen bg-slate-50 flex">
+    <Sidebar />
+
+    <main className="flex-1 min-w-0">
+      <div className="mx-auto w-full max-w-none px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="mb-7 flex items-center justify-between border-b border-slate-200/80 pb-6">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -413,6 +508,11 @@ export default function Home() {
               <h2 className="text-lg font-semibold text-slate-900">
                 Recent Leads
               </h2>
+              {apiError && (
+                <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+                  {apiError}
+                </p>
+              )}
               <p className="text-sm text-slate-500">
                 Your latest potential customers
               </p>
@@ -475,7 +575,11 @@ export default function Home() {
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {filteredLeads.length === 0 ? (
-                <p className="text-sm text-slate-500">No results found.</p>
+                <p className="text-sm text-slate-500">
+                  {savedLeads.length === 0
+                    ? "No leads yet. Click + Add Lead to get started."
+                    : "No results found. Try a different search or filter."}
+                </p>
               ) : (
                 filteredLeads.map((lead) => (
                   <LeadCard
@@ -489,8 +593,9 @@ export default function Home() {
               )}
             </div>
           </div>
-        </section>
+              </section>
       </div>
     </main>
+  </div>
   );
 }

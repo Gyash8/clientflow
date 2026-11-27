@@ -1,7 +1,7 @@
 import { LeadType } from "@/components/Lead";
 export const leadsData: LeadType[] = [
   {
-    id: 1,
+    id: "1",
     company: "Harsh Packaging Solutions",
     contactPerson: "John Doe",
     role: "Purchase Manager",
@@ -11,7 +11,7 @@ export const leadsData: LeadType[] = [
     followUpDate: "2026-10-15",
   },
   {
-    id: 2,
+    id: "2",
     company: "XYZ Industries",
     contactPerson: "Jane Smith",
     role: "Procurement Manager",
@@ -21,7 +21,7 @@ export const leadsData: LeadType[] = [
     followUpDate: "2026-08-20",
   },
   {
-    id: 3,
+    id: "3",
     company: "Sharma Enterprises",
     contactPerson: "Ravi Sharma",
     role: "Operations Manager",
@@ -31,7 +31,7 @@ export const leadsData: LeadType[] = [
     followUpDate: "2026-10-25",
   },
   {
-    id: 4,
+    id: "4",
     company: "Tech Innovations Inc.",
     contactPerson: "Alice Johnson",
     role: "CTO",
@@ -41,7 +41,7 @@ export const leadsData: LeadType[] = [
     followUpDate: "2026-10-30",
   },
   {
-    id: 5,
+    id: "5",
     company: "Global Solutions Ltd.",
     contactPerson: "Michael Brown",
     role: "CEO",

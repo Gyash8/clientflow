@@ -2,8 +2,8 @@ import { LeadType } from "./Lead";
 
 type LeadCardProps = {
   lead: LeadType;
-  onEdit: (leadId: number) => void;
-  onDelete: (leadId: number) => void;
+  onEdit: (leadId: string) => void;
+  onDelete: (leadId: string) => void;
   followUpStatus: string;
 };
 function getStatusClasses(status: LeadType["status"]) {
